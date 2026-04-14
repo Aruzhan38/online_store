@@ -1,6 +1,7 @@
 const Order = require('../models/order');
 const Product = require('../models/product');
 const Cart = require('../models/cart');
+const { incrementOrdersCreated } = require('../metrics');
 
 exports.createOrder = async (req, res) => {
     try {
@@ -28,6 +29,7 @@ exports.createOrder = async (req, res) => {
 
         await newOrder.save();
         await Cart.findOneAndUpdate({ userId: req.user.id }, { $set: { items: [] } });
+        incrementOrdersCreated();
 
         res.status(201).json(newOrder);
     } catch (error) {
